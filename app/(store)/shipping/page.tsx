@@ -36,7 +36,8 @@ export default function ShippingPage() {
           </tbody>
         </table>
       </div>
-      <h2>Pickup hubs</h2>
+      <h2>Pickup points</h2>
+      <p>Doorstep delivery is coming soon. For now, collect your order from a GIG Logistics or Jumia pickup point.</p>
       <ul>
         {pickupPoints.map((p) => (
           <li key={p.id}><strong>{p.name}</strong>, {p.address} ({p.feeKobo ? formatNaira(p.feeKobo) : "free"})</li>

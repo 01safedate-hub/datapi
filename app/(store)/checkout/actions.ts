@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { products } from "@/lib/data/catalog";
 import { discounts } from "@/lib/data/ops";
-import { carriers, nigerianStates, pickupPoints } from "@/lib/data/settings";
+import { carriers, doorDeliveryEnabled, nigerianStates, pickupPoints } from "@/lib/data/settings";
 import { discountKobo, estShippingKobo, lineTotalKobo, quote, variantPriceKobo, type DeliveryChoice } from "@/lib/pricing";
 import { balance, ledger, maxRedeemKobo } from "@/lib/loyalty";
 import { getMyOrders } from "@/lib/orders";
@@ -53,12 +53,13 @@ const orderSchema = z
   .superRefine((v, ctx) => {
     const c = carriers.find((x) => x.id === v.carrier && x.active);
     if (!c) ctx.addIssue({ code: "custom", path: ["carrier"], message: "Choose a courier" });
-    else if (!c.methods.includes(v.method)) ctx.addIssue({ code: "custom", path: ["method"], message: `${c.name} doesn't offer pickup stations` });
+    else if (!c.methods.includes(v.method)) ctx.addIssue({ code: "custom", path: ["method"], message: `${c.name} doesn't offer that delivery option` });
+    if (v.method === "door" && !doorDeliveryEnabled) ctx.addIssue({ code: "custom", path: ["method"], message: "Doorstep delivery is coming soon. Please choose a pickup point." });
     if (v.method === "door") {
       if (!v.address || v.address.length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Enter your street address" });
       if (!v.city) ctx.addIssue({ code: "custom", path: ["city"], message: "Enter your city or area" });
       if (!v.state || !nigerianStates.includes(v.state)) ctx.addIssue({ code: "custom", path: ["state"], message: "Choose your state" });
-    } else if (!pickupPoints.some((p) => p.id === v.pickupId)) {
+    } else if (!pickupPoints.some((p) => p.id === v.pickupId && p.carrier === v.carrier)) {
       ctx.addIssue({ code: "custom", path: ["pickupId"], message: "Choose a pickup station" });
     }
   });

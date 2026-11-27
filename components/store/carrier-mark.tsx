@@ -1,30 +1,11 @@
-"use client";
-
-import { useState } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/**
- * Carrier logo. Drop the official files at /public/carriers/gig.svg and
- * /public/carriers/jumia.svg; until then a neutral text mark is shown.
- */
-export function CarrierMark({ id, name, short, logo, className }: { id: string; name: string; short: string; logo: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!failed) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- optional static file; falls back on error
-      <img src={logo} alt={name} onError={() => setFailed(true)} className={cn("h-7 w-auto max-w-20 object-contain", className)} />
-    );
-  }
+/** Official courier logo (files in /public/carriers), shown on a white tile so it reads on any background. */
+export function CarrierMark({ name, logo, className }: { id?: string; name: string; short?: string; logo: string; className?: string }) {
   return (
-    <span
-      aria-label={name}
-      className={cn(
-        "inline-grid h-7 min-w-12 place-items-center rounded-md px-2 text-xs font-bold tracking-wide",
-        id === "gig" ? "bg-navy-900 text-white" : "bg-orange-500 text-white",
-        className,
-      )}
-    >
-      {short.toUpperCase()}
+    <span className={cn("inline-flex h-8 items-center rounded-md bg-white px-1.5", className)}>
+      <Image src={logo} alt={name} width={120} height={32} className="h-full w-auto max-w-28 object-contain" />
     </span>
   );
 }

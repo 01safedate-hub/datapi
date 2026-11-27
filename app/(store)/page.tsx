@@ -1,4 +1,5 @@
 import { ArrowRight, BadgeCheck, Factory, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { CategoryIcon } from "@/components/store/category-icon";
@@ -9,10 +10,16 @@ import { SectionHeader } from "@/components/ui/misc";
 import { getBestSellers, getCategories, getDeals, getNewArrivals, queryProducts } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
+const heroPhoto = {
+  src: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Ojo_Alaba_international_market_Lagos_Electronics_section.jpg/1920px-Ojo_Alaba_international_market_Lagos_Electronics_section.jpg",
+  page: "https://commons.wikimedia.org/wiki/File:Ojo_Alaba_international_market_Lagos_Electronics_section.jpg",
+  author: "Kosykelvin",
+};
+
 const trust = [
   { icon: ShieldCheck, title: "Buyer Protection", body: "Sellers paid only after delivery" },
   { icon: Factory, title: "Direct from makers", body: "No middlemen, better prices" },
-  { icon: Truck, title: "GIG or Jumia", body: "You choose the courier" },
+  { icon: Truck, title: "GIG or Jumia", body: "Collect from a pickup point near you" },
   { icon: MessageCircle, title: "Safe chat", body: "Scam-filtered seller messages" },
 ];
 
@@ -52,8 +59,17 @@ export default function HomePage() {
       />
 
       <section className="container-page pt-6 sm:pt-8">
-        <div className="relative overflow-hidden rounded-2xl bg-navy-900 px-6 py-10 text-white sm:px-10 sm:py-14 lg:px-14">
-          <div aria-hidden className="absolute -top-24 -right-24 size-80 rounded-full bg-brand-600/40 blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl bg-navy-900 px-6 pt-10 pb-12 text-white sm:px-10 sm:pt-14 sm:pb-16 lg:px-14">
+          <Image
+            src={heroPhoto.src}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1280px) 1216px, 100vw"
+            className="object-cover object-center"
+          />
+          {/* Navy wash keeps the headline readable over the busy market photo. */}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-900/70 to-navy-900/60 lg:bg-gradient-to-r lg:from-navy-950/95 lg:via-navy-900/80 lg:to-navy-900/30" />
           <div aria-hidden className="absolute -bottom-32 left-1/3 size-72 rounded-full bg-orange-500/20 blur-3xl" />
           <div className="relative max-w-xl">
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm">
@@ -62,7 +78,7 @@ export default function HomePage() {
             </p>
             <h1 className="text-4xl leading-[1.1] font-semibold sm:text-5xl">Buy direct from Nigerian makers and sellers.</h1>
             <p className="mt-4 text-lg text-white/80">
-              Manufacturers, importers and trusted vendors in one place. Wholesale or single items, delivered by GIG or Jumia, and you only release payment when it arrives.
+              Manufacturers, importers and trusted vendors in one place. Wholesale or single items, collected from a GIG or Jumia pickup point, and you only release payment when it arrives.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/shop" variant="accent" size="lg">
@@ -73,6 +89,11 @@ export default function HomePage() {
               </ButtonLink>
             </div>
           </div>
+          <p className="absolute right-3 bottom-2 left-3 text-right text-[10px] leading-tight text-white/55 sm:right-4">
+            Photo: Alaba International Market by{" "}
+            <a href={heroPhoto.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{heroPhoto.author}</a>,{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer license" className="underline hover:text-white">CC BY-SA 4.0</a>
+          </p>
         </div>
       </section>
 

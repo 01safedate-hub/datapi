@@ -15,7 +15,7 @@ export default function BuyerProtectionPage() {
       <h2>How it works</h2>
       <ul>
         <li><strong>You pay Alaba</strong> through Paystack (card, bank transfer or USSD).</li>
-        <li><strong>The seller ships</strong> with GIG Logistics or Jumia Delivery. You can track every shipment.</li>
+        <li><strong>The seller ships</strong> to your chosen GIG Logistics or Jumia pickup point. You can track every shipment.</li>
         <li><strong>You confirm delivery</strong> in your account. If you don&apos;t confirm or report a problem within {h.autoConfirmHours} hours of delivery, it&apos;s confirmed automatically.</li>
         <li><strong>Alaba approves the payout</strong> to the seller. Until then, the money is held by Alaba.</li>
       </ul>

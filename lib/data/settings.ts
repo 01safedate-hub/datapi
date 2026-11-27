@@ -86,12 +86,25 @@ export const deliveryZones: DeliveryZone[] = [
   { id: "rest", name: "Other states", states: [], baseKobo: 400_000, perKgKobo: 300_000, days: [3, 6] },
 ];
 
-/** Jumia pickup stations offered at checkout (subset; admin-managed). */
-export const pickupPoints = [
-  { id: "ikeja", name: "Jumia Pickup Station, Ikeja", address: "Allen Avenue, Ikeja, Lagos", state: "Lagos", feeKobo: 0 },
-  { id: "lekki", name: "Jumia Pickup Station, Lekki", address: "Admiralty Way, Lekki Phase 1, Lagos", state: "Lagos", feeKobo: 0 },
-  { id: "wuse", name: "Jumia Pickup Station, Wuse 2", address: "Aminu Kano Crescent, Wuse 2, Abuja", state: "FCT", feeKobo: 0 },
-  { id: "ph", name: "Jumia Pickup Station, GRA", address: "Aba Road, GRA, Port Harcourt", state: "Rivers", feeKobo: 0 },
+/** Doorstep delivery is switched off at launch: buyers collect from a courier pickup point. */
+export const doorDeliveryEnabled = false;
+
+export type PickupPoint = { id: string; carrier: "gig" | "jumia"; name: string; address: string; state: string; feeKobo: number };
+
+/**
+ * Courier pickup points offered at checkout (admin-managed).
+ * GIG addresses are GIG Experience Centres listed on giglogistics.com.
+ * Jumia stations are placeholders: confirm the exact addresses with Jumia before launch.
+ */
+export const pickupPoints: PickupPoint[] = [
+  { id: "gig-maryland", carrier: "gig", name: "GIG Experience Centre, Maryland", address: "7 Ikorodu Road, Maryland, Lagos", state: "Lagos", feeKobo: 0 },
+  { id: "gig-vi", carrier: "gig", name: "GIG Experience Centre, Victoria Island", address: "Drez Court, 146C Ligali Ayorinde Street, Victoria Island, Lagos", state: "Lagos", feeKobo: 0 },
+  { id: "gig-wuse2", carrier: "gig", name: "GIG Experience Centre, Wuse 2", address: "Shop 22, Vegas Mall, Plot 472C Atakpame Street, Wuse 2, Abuja", state: "FCT", feeKobo: 0 },
+  { id: "gig-dline", carrier: "gig", name: "GIG Experience Centre, D-Line", address: "34 Igboukwu Street, D-Line, Port Harcourt", state: "Rivers", feeKobo: 0 },
+  { id: "jumia-ikeja", carrier: "jumia", name: "Jumia Pickup Station, Ikeja", address: "Allen Avenue, Ikeja, Lagos", state: "Lagos", feeKobo: 0 },
+  { id: "jumia-lekki", carrier: "jumia", name: "Jumia Pickup Station, Lekki", address: "Admiralty Way, Lekki Phase 1, Lagos", state: "Lagos", feeKobo: 0 },
+  { id: "jumia-wuse", carrier: "jumia", name: "Jumia Pickup Station, Wuse 2", address: "Aminu Kano Crescent, Wuse 2, Abuja", state: "FCT", feeKobo: 0 },
+  { id: "jumia-ph", carrier: "jumia", name: "Jumia Pickup Station, GRA", address: "Aba Road, GRA, Port Harcourt", state: "Rivers", feeKobo: 0 },
 ];
 
 export const nigerianStates = [
@@ -127,24 +140,21 @@ export type Carrier = {
   short: string;
   logo: string;
   methods: ("door" | "pickup")[];
-  /** Pickup-station discount off the door price (Jumia only). */
+  /** Pickup-point discount off the door price. */
   pickupDiscount: number;
   rates: { sameState: RateBand; sameRegion: RateBand; national: RateBand };
   active: boolean;
 };
 
-/**
- * Admin-configured courier rates (no live API yet). Logos: put official
- * files at /public/carriers/gig.svg and /public/carriers/jumia.svg.
- */
+/** Admin-configured courier rates (no live API yet). Logos live in /public/carriers. */
 export const carriers: Carrier[] = [
   {
     id: "gig",
     name: "GIG Logistics",
     short: "GIG",
-    logo: "/carriers/gig.svg",
-    methods: ["door"],
-    pickupDiscount: 0,
+    logo: "/carriers/gig.png",
+    methods: ["pickup", "door"],
+    pickupDiscount: 0.2,
     rates: {
       sameState: { baseKobo: 180_000, perKgKobo: 30_000, days: [1, 2] },
       sameRegion: { baseKobo: 300_000, perKgKobo: 45_000, days: [2, 4] },
@@ -156,8 +166,8 @@ export const carriers: Carrier[] = [
     id: "jumia",
     name: "Jumia Delivery",
     short: "Jumia",
-    logo: "/carriers/jumia.svg",
-    methods: ["door", "pickup"],
+    logo: "/carriers/jumia.png",
+    methods: ["pickup", "door"],
     pickupDiscount: 0.3,
     rates: {
       sameState: { baseKobo: 160_000, perKgKobo: 30_000, days: [1, 3] },

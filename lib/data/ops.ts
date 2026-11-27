@@ -64,7 +64,7 @@ const specs: Spec[] = [
   { number: "ALB-10497", customer: 2, items: [["stride-running-sneakers", 2, { "Size (EU)": "42", Colour: "White/Navy" }]], stage: "sourcing", hoursAgo: 30, provider: "paystack", carrier: "jumia" },
   { number: "ALB-10499", customer: 3, items: [["breeze-rechargeable-fan", 1]], stage: "out_for_delivery", hoursAgo: 40, provider: "paystack" },
   { number: "ALB-10500", customer: 4, items: [["nova-air-fryer-6l", 1], ["aqua-insulated-bottle", 2, { Colour: "Navy" }]], stage: "china_warehouse", hoursAgo: 150, provider: "paystack", assignedTo: "Bayo (Warehouse)" },
-  { number: "ALB-10501", customer: 5, items: [["echo-bass-bluetooth-speaker", 1, { Colour: "Blue" }]], stage: "ready_for_pickup", hoursAgo: 28, provider: "paystack", carrier: "jumia", pickup: "lekki" },
+  { number: "ALB-10501", customer: 5, items: [["echo-bass-bluetooth-speaker", 1, { Colour: "Blue" }]], stage: "ready_for_pickup", hoursAgo: 28, provider: "paystack", carrier: "jumia", pickup: "jumia-lekki" },
   { number: "ALB-10502", customer: null, guest: { name: "Ngozi Eze", email: "ngozi.eze@example.com", phone: "+234 708 101 2020", state: "Anambra", city: "Awka" }, items: [["luxe-tote-bag", 1, { Colour: "Tan" }]], stage: "paid", hoursAgo: 3, provider: "paystack" },
   { number: "ALB-10503", customer: 6, items: [["pixel-watch-fit-pro", 1, { Strap: "Navy silicone" }], ["pulse-buds-anc", 1, { Colour: "Black" }]], stage: "customs_cleared", hoursAgo: 300, provider: "paystack" },
   { number: "ALB-10504", customer: 7, items: [["core-adjustable-dumbbells", 1]], stage: "ng_warehouse", hoursAgo: 20, provider: "paystack", carrier: "jumia" },
@@ -84,7 +84,7 @@ const staffNames: Partial<Record<OrderStage, string>> = {
   customs_cleared: "Bayo (Logistics)",
   ng_warehouse: "Bayo (Logistics)",
   out_for_delivery: "Dispatch rider",
-  ready_for_pickup: "Lekki Hub",
+  ready_for_pickup: "Jumia Pickup Station, Lekki",
   delivered: "Dispatch rider",
 };
 

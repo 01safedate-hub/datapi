@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { SummaryRows } from "@/components/store/order-summary";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
-import { Card, EmptyState, Skeleton } from "@/components/ui/misc";
+import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/misc";
 import { useHydrated } from "@/lib/hooks";
 import { maxRedeemKobo } from "@/lib/loyalty";
 import { lineTotalKobo, quote, type DeliveryChoice } from "@/lib/pricing";
@@ -37,7 +37,7 @@ type Form = {
 };
 
 const DRAFT_KEY = "alaba-checkout-draft";
-const empty: Form = { email: "", phone: "", name: "", method: "door", carrier: "gig", address: "", city: "", state: "", pickupId: "", provider: "paystack", whatsapp: true, usePoints: false };
+const empty: Form = { email: "", phone: "", name: "", method: "pickup", carrier: "gig", address: "", city: "", state: "", pickupId: "", provider: "paystack", whatsapp: true, usePoints: false };
 
 function readDraft(): Form {
   if (typeof window === "undefined") return empty;
@@ -62,9 +62,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-type Pickup = { id: string; name: string; address: string; state: string; feeKobo: number };
+type Pickup = { id: string; carrier: CarrierId; name: string; address: string; state: string; feeKobo: number };
 
-export function CheckoutForm({ states, pickupPoints, carriers, points }: { states: string[]; pickupPoints: Pickup[]; carriers: Carrier[]; points: number }) {
+export function CheckoutForm({ states, pickupPoints, carriers, points, doorEnabled }: { states: string[]; pickupPoints: Pickup[]; carriers: Carrier[]; points: number; doorEnabled: boolean }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
@@ -110,8 +110,10 @@ export function CheckoutForm({ states, pickupPoints, carriers, points }: { state
   const q = quote(toQuoteLines(lines), delivery, coupon, form.usePoints ? redeemable : 0);
   const fulfilment = delivery;
   const carrier = carriers.find((c) => c.id === form.carrier)!;
+  const stations = pickupPoints.filter((p) => p.carrier === form.carrier);
   const chooseCarrier = (id: CarrierId) => {
-    setForm((f) => ({ ...f, carrier: id, method: carriers.find((c) => c.id === id)!.methods.includes(f.method) ? f.method : "door" }));
+    // Pickup points belong to one courier, so switching courier clears the chosen station.
+    setForm((f) => ({ ...f, carrier: id, pickupId: pickupPoints.find((p) => p.id === f.pickupId)?.carrier === id ? f.pickupId : "" }));
   };
 
   function submit(e: React.FormEvent) {
@@ -169,13 +171,16 @@ export function CheckoutForm({ states, pickupPoints, carriers, points }: { state
               <legend className="mb-2 text-sm font-medium">Choose your courier</legend>
               <div role="radiogroup" className="grid grid-cols-2 gap-3">
                 {carriers.filter((c) => c.active).map((c) => (
-                  <label key={c.id} className={cn("grid cursor-pointer gap-2 rounded-lg border p-3 transition-colors sm:p-4", form.carrier === c.id ? "border-navy-900 ring-1 ring-navy-900" : "border-gray-300 hover:border-gray-400")}>
+                  <label
+                    key={c.id}
+                    className={cn(
+                      "grid cursor-pointer justify-items-center gap-2 rounded-xl border-2 bg-white p-3 text-center transition-colors sm:p-4",
+                      form.carrier === c.id ? "border-navy-900 shadow-sm" : "border-gray-200 hover:border-gray-400",
+                    )}
+                  >
                     <input type="radio" name="carrier" className="sr-only" checked={form.carrier === c.id} onChange={() => chooseCarrier(c.id)} />
-                    <CarrierMark id={c.id} name={c.name} short={c.short} logo={c.logo} />
-                    <span>
-                      <span className="block text-sm font-semibold">{c.name}</span>
-                      <span className="text-xs text-gray-600">{c.methods.includes("pickup") ? "Door or pickup station" : "Door delivery"} · {c.rates.sameState.days[0]}–{c.rates.national.days[1]} days</span>
-                    </span>
+                    <CarrierMark name={c.name} logo={c.logo} className="h-10 sm:h-12" />
+                    <span className="text-xs text-gray-600">{c.rates.sameState.days[0]}–{c.rates.national.days[1]} days</span>
                   </label>
                 ))}
               </div>
@@ -183,17 +188,17 @@ export function CheckoutForm({ states, pickupPoints, carriers, points }: { state
 
             <div role="radiogroup" aria-label="Delivery method" className="mb-5 grid grid-cols-2 gap-3">
               {[
-                { v: "door" as const, icon: Truck, title: "Doorstep delivery", body: "Anywhere in Nigeria" },
-                { v: "pickup" as const, icon: Store, title: "Pickup station", body: carrier.methods.includes("pickup") ? `${Math.round(carrier.pickupDiscount * 100)}% cheaper` : "Jumia only" },
+                { v: "pickup" as const, icon: Store, title: "Pickup point", body: `Collect from a ${carrier.short} location` },
+                { v: "door" as const, icon: Truck, title: "Doorstep delivery", body: doorEnabled ? "Anywhere in Nigeria" : "Coming soon" },
               ].map((o) => {
-                const disabled = !carrier.methods.includes(o.v);
+                const disabled = o.v === "door" ? !doorEnabled : !carrier.methods.includes(o.v);
                 return (
-                  <label key={o.v} className={cn("flex items-start gap-2.5 rounded-lg border p-3 transition-colors sm:gap-3 sm:p-4", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer", form.method === o.v ? "border-navy-900 ring-1 ring-navy-900" : "border-gray-300 hover:border-gray-400")}>
+                  <label key={o.v} aria-disabled={disabled || undefined} className={cn("relative flex items-start gap-2.5 rounded-lg border p-3 transition-colors sm:gap-3 sm:p-4", disabled ? "cursor-not-allowed border-dashed border-gray-300 bg-gray-50" : "cursor-pointer", !disabled && form.method === o.v ? "border-navy-900 ring-1 ring-navy-900" : !disabled && "border-gray-300 hover:border-gray-400")}>
                     <input type="radio" name="method" className="sr-only" disabled={disabled} checked={form.method === o.v} onChange={() => set("method", o.v)} />
-                    <o.icon className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
+                    <o.icon className={cn("mt-0.5 size-5 shrink-0", disabled ? "text-gray-400" : "text-brand-600")} aria-hidden />
                     <span>
-                      <span className="block text-sm font-semibold">{o.title}</span>
-                      <span className="text-xs text-gray-600">{o.body}</span>
+                      <span className={cn("block text-sm font-semibold", disabled && "text-gray-500")}>{o.title}</span>
+                      {disabled && o.v === "door" ? <Badge tone="orange" className="mt-1">Coming soon</Badge> : <span className="text-xs text-gray-600">{o.body}</span>}
                     </span>
                   </label>
                 );
@@ -217,9 +222,10 @@ export function CheckoutForm({ states, pickupPoints, carriers, points }: { state
               </div>
             ) : (
               <fieldset>
-                <legend className="sr-only">Pickup station</legend>
+                <legend className="mb-2 text-sm font-medium">Choose a {carrier.short} pickup point</legend>
                 <div className="grid gap-2">
-                  {pickupPoints.map((p) => (
+                  {stations.length === 0 && <p className="text-sm text-gray-600">No {carrier.short} pickup points yet. Choose the other courier.</p>}
+                  {stations.map((p) => (
                     <label key={p.id} className={cn("flex cursor-pointer items-start gap-3 rounded-lg border p-4", form.pickupId === p.id ? "border-navy-900 ring-1 ring-navy-900" : "border-gray-300 hover:border-gray-400")}>
                       <input type="radio" name="pickup" className="mt-1 size-4 accent-navy-900" checked={form.pickupId === p.id} onChange={() => set("pickupId", p.id)} />
                       <MapPin className="mt-0.5 size-4.5 shrink-0 text-brand-600" aria-hidden />

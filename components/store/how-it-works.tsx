@@ -3,7 +3,7 @@ import { CreditCard, PackageCheck, Search, Truck } from "lucide-react";
 const steps = [
   { icon: Search, title: "Find it direct", body: "Shop manufacturers, vendors and Alaba's own imports. Prices in naira, delivery shown before you pay." },
   { icon: CreditCard, title: "Pay securely", body: "Card, bank transfer or USSD through Paystack. Sellers are paid only after you confirm delivery." },
-  { icon: Truck, title: "Seller ships", body: "Each seller ships with GIG Logistics or Jumia Delivery, your choice. Track every parcel." },
+  { icon: Truck, title: "Seller ships", body: "Each seller ships to your chosen GIG or Jumia pickup point. Track every parcel." },
   { icon: PackageCheck, title: "Confirm & done", body: "Confirm delivery and the seller is paid. Something wrong? Report it and we step in." },
 ];
 

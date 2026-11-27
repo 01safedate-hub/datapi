@@ -128,7 +128,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </li>
               <li className="flex gap-3">
                 <Truck className="size-5 shrink-0 text-brand-600" aria-hidden />
-                <span>{p.freeDelivery ? "Free delivery: shipping is included in the price." : "Delivered by GIG Logistics or Jumia Delivery, your choice at checkout."}</span>
+                <span>{p.freeDelivery ? "Free delivery: shipping is included in the price." : "Collect from a GIG Logistics or Jumia pickup point. Doorstep delivery is coming soon."}</span>
               </li>
               <li className="flex gap-3">
                 <ShieldCheck className="size-5 shrink-0 text-brand-600" aria-hidden />
