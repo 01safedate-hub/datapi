@@ -1,3 +1,4 @@
+import { categoryLineage } from "./data/categories";
 import { defaultAgent, pricingSettings, type ShippingAgent } from "./data/settings";
 import { storeById } from "./data/stores";
 import { quoteShipment } from "./delivery";
@@ -10,18 +11,40 @@ import type { CarrierId, DeliveryMethod, Discount, PaymentProvider, Product, Pro
 
 const roundUp = (kobo: number, step = pricingSettings.roundToKobo) => Math.ceil(kobo / step) * step;
 
+/** Markup for a category; subcategories inherit from the nearest parent that has one. */
 export function markupFor(category: string) {
-  return pricingSettings.categoryMarkup[category] ?? pricingSettings.defaultMarkup;
+  for (const slug of categoryLineage(category)) {
+    const m = pricingSettings.categoryMarkup[slug];
+    if (m != null) return m;
+  }
+  return pricingSettings.defaultMarkup;
 }
 
-type PriceSource = Pick<Product, "source" | "supplierPriceFen" | "priceKobo" | "category">;
+type PriceSource = Pick<Product, "source" | "supplierPriceFen" | "priceKobo" | "category" | "estWeightKg" | "dimsCm">;
+type PricedProduct = Pick<Product, "source" | "category" | "estWeightKg" | "dimsCm">;
+
+/** Air freight + clearance for one imported unit (what we pay the agent). */
+export function freightKobo(product: Pick<Product, "estWeightKg" | "dimsCm">, agent: ShippingAgent = defaultAgent) {
+  const kg = chargeableKg(product.estWeightKg, product.dimsCm, agent);
+  return kg * (agent.ratePerKgKobo + agent.clearancePerKgKobo);
+}
+
+/**
+ * All-in price of an imported unit: supplier cost at our fx rate plus markup,
+ * plus air freight and the local delivery allowance, rounded up to ₦50.
+ */
+export function importedPriceKobo(supplierPriceFen: number, product: Pick<Product, "category" | "estWeightKg" | "dimsCm">) {
+  // fen → yuan (÷100) → naira (× fx) → kobo (×100): the 100s cancel.
+  const costKobo = supplierPriceFen * pricingSettings.fxRate;
+  return roundUp(costKobo * (1 + markupFor(product.category)) + freightKobo(product) + pricingSettings.importLocalDeliveryKobo);
+}
 
 /** Customer-facing price of one variant, in kobo. */
-export function variantPriceKobo(product: Pick<Product, "source" | "category">, variant: Pick<Variant, "supplierPriceFen" | "priceKobo">) {
+export function variantPriceKobo(product: PricedProduct, variant: Pick<Variant, "supplierPriceFen" | "priceKobo">) {
   if (product.source === "local") return variant.priceKobo ?? 0;
-  // fen → yuan (÷100) → naira (× fx) → kobo (×100): the 100s cancel.
-  const costKobo = (variant.supplierPriceFen ?? 0) * pricingSettings.fxRate;
-  return roundUp(costKobo * (1 + markupFor(product.category)));
+  // Live imports arrive already priced by the database (supplier cost stays private).
+  if (variant.supplierPriceFen == null) return variant.priceKobo ?? 0;
+  return importedPriceKobo(variant.supplierPriceFen, product);
 }
 
 /** Lowest customer-facing price of a product ("from ₦X"), in kobo. */
@@ -47,14 +70,12 @@ export function chargeableKg(actualKg: number, dimsCm: [number, number, number],
   return Math.max(agent.minChargeableKg, Math.ceil(kg * 2) / 2);
 }
 
-/** Estimated China → Lagos air freight + clearance for one unit. */
-export function estShippingKobo(
-  product: Pick<Product, "source" | "estWeightKg" | "dimsCm">,
-  agent: ShippingAgent = defaultAgent,
-) {
-  if (product.source === "local") return 0;
-  const kg = chargeableKg(product.estWeightKg, product.dimsCm, agent);
-  return roundUp(kg * (agent.ratePerKgKobo + agent.clearancePerKgKobo));
+/**
+ * Shipping charged on top of the price at checkout. Imports are priced all-in
+ * (freight and local delivery are inside the price), so this is always 0.
+ */
+export function estShippingKobo(_product: Pick<Product, "source" | "estWeightKg" | "dimsCm">) {
+  return 0;
 }
 
 export function gatewayFeeKobo(amountKobo: number, provider: PaymentProvider) {

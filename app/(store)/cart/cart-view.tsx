@@ -40,7 +40,7 @@ function Line({ line }: { line: CartLine }) {
           {line.source === "imported" && <Badge tone="info">Imported</Badge>}
           {line.freeDelivery && <Badge tone="good">Free delivery</Badge>}
           <span>Arrives in {line.deliveryDays[0]}–{line.deliveryDays[1]} days</span>
-          {line.source === "imported" && <span>· est. {formatNaira(line.unitShippingKobo * line.quantity)} shipping</span>}
+          {line.source === "imported" && line.unitShippingKobo > 0 && <span>· est. {formatNaira(line.unitShippingKobo * line.quantity)} shipping</span>}
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           <QuantityStepper size="sm" value={line.quantity} min={line.moq} max={line.source === "local" ? line.stock : 999} onChange={(v) => setQuantity(line.key, v)} label={`Quantity for ${line.name}`} />

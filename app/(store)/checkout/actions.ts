@@ -105,7 +105,8 @@ export async function placeOrder(input: OrderInput): Promise<PlaceOrderResult> {
       unitShippingKobo: estShippingKobo(p),
       estWeightKg: p.estWeightKg,
       quantity: l.quantity,
-      freeDelivery: p.freeDelivery,
+      // Imports carry freight and local delivery inside the price.
+      freeDelivery: p.freeDelivery || p.source === "imported",
     });
   }
 

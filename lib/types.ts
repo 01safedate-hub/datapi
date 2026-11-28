@@ -68,6 +68,8 @@ export type Category = {
   name: string;
   icon: string;
   description: string;
+  /** Parent category slug; top-level categories have none. */
+  parent?: string;
 };
 
 export type ProductOption = { name: string; values: string[] };

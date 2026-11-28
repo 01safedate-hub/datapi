@@ -13,9 +13,11 @@ type Props = {
   crumbs: { label: string; href?: string }[];
   showCategories?: boolean;
   empty?: ReactNode;
+  /** Child categories shown as links under the title. */
+  subcategories?: { slug: string; name: string }[];
 };
 
-export function Listing({ title, description, query, crumbs, showCategories = true, empty }: Props) {
+export function Listing({ title, description, query, crumbs, showCategories = true, empty, subcategories }: Props) {
   const products = queryProducts(query);
   const cats = showCategories ? getCategories().map(({ slug, name }) => ({ slug, name })) : undefined;
 
@@ -25,6 +27,15 @@ export function Listing({ title, description, query, crumbs, showCategories = tr
       <div className="mt-3 mb-6">
         <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-gray-600">{description}</p>}
+        {!!subcategories?.length && (
+          <nav aria-label="Subcategories" className="mt-4 flex flex-wrap gap-2">
+            {subcategories.map((c) => (
+              <a key={c.slug} href={`/c/${c.slug}`} className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-sm font-medium text-gray-800 hover:border-gray-400">
+                {c.name}
+              </a>
+            ))}
+          </nav>
+        )}
       </div>
       <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
         <Suspense fallback={<div className="hidden lg:block" />}>

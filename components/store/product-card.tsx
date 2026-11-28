@@ -44,7 +44,7 @@ export function ProductCard({ product, priority }: { product: PublicProduct; pri
         </p>
         <p className="text-xs text-gray-500">
           {p.source === "imported" ? (
-            <>+ est. {formatNaira(p.estShippingKobo)} shipping · {p.deliveryDays[0]}–{p.deliveryDays[1]} days</>
+            <><span className="font-medium text-green-700">Shipping included</span> · {p.deliveryDays[0]}–{p.deliveryDays[1]} days</>
           ) : (
             <>{p.freeDelivery ? <span className="font-medium text-green-700">Free delivery</span> : "Delivery"} · {p.deliveryDays[0]}–{p.deliveryDays[1]} days</>
           )}

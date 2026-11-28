@@ -1,5 +1,6 @@
 import {
   BadgePercent,
+  ExternalLink,
   ClipboardList,
   Cloud,
   FileClock,
@@ -46,6 +47,7 @@ export const adminNav: NavGroup[] = [
     title: "Operations",
     items: [
       { href: "/admin/sourcing", label: "Sourcing queue", icon: ClipboardList },
+      { href: "/admin/sourcing/suppliers", label: "Supplier links", icon: ExternalLink },
       { href: "/admin/warehouse", label: "China warehouse", icon: Scale },
       { href: "/admin/shipments", label: "Shipments", icon: Plane },
       { href: "/admin/deliveries", label: "Deliveries", icon: Truck },

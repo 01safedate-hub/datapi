@@ -7,7 +7,7 @@ import { Gallery } from "@/components/store/gallery";
 import { ProductGrid, SourceBadge } from "@/components/store/product-card";
 import { ProductPurchase } from "@/components/store/product-purchase";
 import { Badge, Breadcrumbs, Callout, Rating, SectionHeader, Stars } from "@/components/ui/misc";
-import { getCategory, getProduct, getRelated, getReviews, queryProducts } from "@/lib/catalog";
+import { categoryTrail, getCategory, getProduct, getRelated, getReviews, queryProducts } from "@/lib/catalog";
 import { parseVideoLink } from "@/lib/video";
 import { SellerCard } from "@/components/store/seller-card";
 import { site } from "@/lib/site";
@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = getProduct((await params).slug);
   if (!p) return { title: "Product not found" };
-  const description = `${p.description} ${formatNaira(p.priceKobo)}${p.source === "imported" ? ` + est. ${formatNaira(p.estShippingKobo)} shipping` : ""}. Delivered in ${p.deliveryDays[0]}–${p.deliveryDays[1]} days.`;
+  const description = `${p.description} ${formatNaira(p.priceKobo)}${p.source === "imported" ? ", shipping from China included" : ""}. Delivered in ${p.deliveryDays[0]}–${p.deliveryDays[1]} days.`;
   return {
     title: p.name,
     description,
@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       />
 
       <div className="container-page py-6 sm:py-8">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: category?.name ?? "Shop", href: `/c/${p.category}` }, { label: p.name }]} />
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, ...(category ? categoryTrail(category.slug).map((c) => ({ label: c.name, href: `/c/${c.slug}` })) : [{ label: "Shop", href: "/shop" }]), { label: p.name }]} />
 
         <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
           <Gallery images={p.images} name={p.name} />

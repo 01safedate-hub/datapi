@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Card } from "@/components/ui/misc";
 import { defaultAgent, pricingSettings } from "@/lib/data/settings";
-import { estShippingKobo, markupFor, unitPriceKobo } from "@/lib/pricing";
+import { freightKobo, markupFor, unitPriceKobo } from "@/lib/pricing";
 import type { Category, Product } from "@/lib/types";
 import { formatNaira } from "@/lib/utils";
 import { parseVideoLink, videoLinkHelp } from "@/lib/video";
@@ -51,7 +51,7 @@ export function ProductForm({ product, categories, brands, stores }: { product?:
     estWeightKg: num(d.kg), dimsCm: [num(d.l), num(d.w), num(d.h)] as [number, number, number],
   };
   const price = unitPriceKobo(preview);
-  const ship = preview.estWeightKg ? estShippingKobo(preview) : 0;
+  const ship = imported && preview.estWeightKg ? freightKobo(preview) : 0;
   const cost = imported ? preview.supplierPriceFen * pricingSettings.fxRate : 0;
 
   function save(status: "active" | "draft") {
@@ -171,13 +171,14 @@ export function ProductForm({ product, categories, brands, stores }: { product?:
         <Card className="grid gap-3 p-5 text-sm">
           <h2 className="font-semibold">Customer sees</h2>
           <p className="text-3xl font-semibold tabular-nums">{formatNaira(price)}</p>
-          {imported && <p className="text-gray-600">+ est. {formatNaira(ship)} shipping & customs</p>}
+          {imported && <p className="text-gray-600">All-in: shipping from China and local delivery included</p>}
           <p className="text-gray-600">Arrives in {d.dmin}–{d.dmax} days</p>
           {imported && price > 0 && (
             <dl className="mt-2 grid gap-1.5 border-t border-gray-200 pt-3">
               <div className="flex justify-between"><dt className="text-gray-600">Cost at ₦{pricingSettings.fxRate}/¥</dt><dd className="tabular-nums">{formatNaira(cost)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-600">Markup ({Math.round(markupFor(d.category) * 100)}%)</dt><dd className="tabular-nums">{formatNaira(price - cost)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-600">Freight rate</dt><dd>{formatNaira(defaultAgent.ratePerKgKobo)}/kg</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-600">Markup ({Math.round(markupFor(d.category) * 100)}%)</dt><dd className="tabular-nums">{formatNaira(Math.round(cost * markupFor(d.category)))}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-600">Air freight &amp; clearance</dt><dd className="tabular-nums">{formatNaira(ship)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-600">Local delivery</dt><dd className="tabular-nums">{formatNaira(pricingSettings.importLocalDeliveryKobo)}</dd></div>
             </dl>
           )}
           <p className="text-xs text-gray-500">Markup and FX come from Pricing rules, so prices update automatically when rates change.</p>

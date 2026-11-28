@@ -122,8 +122,8 @@ export function ProductPurchase({ product }: { product: PublicProduct }) {
         <dl className="grid gap-1.5 text-sm">
           {imported && (
             <div className="flex justify-between gap-4">
-              <dt className="text-gray-600">Est. shipping &amp; customs</dt>
-              <dd className="font-medium tabular-nums">{formatNaira(p.estShippingKobo)}</dd>
+              <dt className="text-gray-600">Shipping from China &amp; customs</dt>
+              <dd className="font-medium text-green-700">Included in price</dd>
             </div>
           )}
           <div className="flex justify-between gap-4">

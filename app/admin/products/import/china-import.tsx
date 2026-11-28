@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
 import { Badge, Card, EmptyState } from "@/components/ui/misc";
-import { pricingSettings } from "@/lib/data/settings";
+import { importedPriceKobo } from "@/lib/pricing";
 import type { ImportCandidate, ImportSource } from "@/lib/tmpi";
 import { cn, formatNaira } from "@/lib/utils";
 import { importAsDraft, searchImports } from "./actions";
@@ -84,7 +84,8 @@ export function ChinaImport({ categories, defaultDays }: { categories: { slug: s
               const id = r.externalId;
               const done = imported.get(id);
               const askWeight = needsWeight.has(id);
-              const estPrice = Math.ceil((r.priceRmb[1] * pricingSettings.fxRate * (1 + pricingSettings.defaultMarkup)) / 50) * 50;
+              // All-in estimate at 0.5 kg; the import uses the supplier's real weight.
+              const estPrice = importedPriceKobo(Math.round(r.priceRmb[1] * 100), { category: cat[id] || "", estWeightKg: 0.5, dimsCm: [0, 0, 0] }) / 100;
               return (
                 <li key={id}>
                   <Card className="grid gap-3 p-4">

@@ -4,9 +4,16 @@
  * /admin/pricing. Values here are demo figures.
  */
 export const pricingSettings = {
-  /** Naira per 1 RMB. */
-  fxRate: 215,
-  fxUpdatedAt: "2026-11-21T09:00:00.000Z",
+  /** Naira per 1 RMB used to price imports (kept above the market rate as a buffer). */
+  fxRate: 300,
+  fxUpdatedAt: "2026-11-28T21:00:00.000Z",
+  /**
+   * Imported items are priced all-in: supplier cost × fx × (1 + markup)
+   * + China→Lagos air freight + this local delivery allowance.
+   * Buyers pay nothing extra for shipping or local delivery on imports.
+   * Keep in step with public.imported_price_kobo() in Supabase.
+   */
+  importLocalDeliveryKobo: 150_000,
   defaultMarkup: 0.2,
   categoryMarkup: {
     phones: 0.15,

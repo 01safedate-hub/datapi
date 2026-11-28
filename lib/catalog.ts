@@ -25,6 +25,7 @@ export function toPublic(p: Product): PublicProduct {
     ...rest,
     priceKobo: unitPriceKobo(p),
     estShippingKobo: estShippingKobo(p),
+    freeDelivery: p.freeDelivery || p.source === "imported",
     variants: variants.map((v) => ({ id: v.id, sku: v.sku, options: v.options, priceKobo: variantPriceKobo(p, v), compareAtKobo: v.compareAtKobo, stock: v.stock })),
     store: storeSummary(storeById(p.storeId)),
     brandName: brand?.name ?? p.brand,
@@ -50,12 +51,48 @@ export function getBrand(slug: string) {
 
 const live = () => products.filter((p) => p.status === "active");
 
+/** Top-level departments (the menu and home page tiles). */
 export function getCategories(): Category[] {
-  return categories;
+  return categories.filter((c) => !c.parent);
+}
+
+/** Every category at every level, labelled with its path, e.g. "Fashion › Men › Shirts". */
+export function getAllCategories(): (Category & { path: string })[] {
+  const out: (Category & { path: string })[] = [];
+  const walk = (parent: string | undefined, prefix: string) => {
+    for (const c of categories.filter((x) => x.parent === parent)) {
+      const path = prefix ? `${prefix} › ${c.name}` : c.name;
+      out.push({ ...c, path });
+      walk(c.slug, path);
+    }
+  };
+  walk(undefined, "");
+  return out;
 }
 
 export function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug) ?? null;
+}
+
+export function getSubcategories(slug: string): Category[] {
+  return categories.filter((c) => c.parent === slug);
+}
+
+/** The category and all its ancestors, top-level first. */
+export function categoryTrail(slug: string): Category[] {
+  const trail: Category[] = [];
+  for (let c = getCategory(slug); c && trail.length < 6; c = c.parent ? getCategory(c.parent) : null) trail.unshift(c);
+  return trail;
+}
+
+/** The category plus every category below it. */
+export function categoryAndDescendants(slug: string): Set<string> {
+  const out = new Set([slug]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const c of categories) if (c.parent && out.has(c.parent) && !out.has(c.slug)) { out.add(c.slug); grew = true; }
+  }
+  return out;
 }
 
 export function getProduct(slug: string): PublicProduct | null {
@@ -112,7 +149,10 @@ export function queryProducts(query: ProductQuery = {}): PublicProduct[] {
     }
     list = list.filter((p) => scores!.has(p.id));
   }
-  if (query.category) list = list.filter((p) => p.category === query.category);
+  if (query.category) {
+    const within = categoryAndDescendants(query.category);
+    list = list.filter((p) => within.has(p.category));
+  }
   if (query.brand) list = list.filter((p) => p.brand === query.brand);
   if (query.store) list = list.filter((p) => p.store.slug === query.store);
   if (query.sellerType) list = list.filter((p) => p.store.type === query.sellerType && !p.store.isPlatform);

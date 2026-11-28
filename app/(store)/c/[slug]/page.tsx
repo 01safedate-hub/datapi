@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Listing } from "@/components/store/listing";
-import { getCategories, getCategory } from "@/lib/catalog";
+import { categoryTrail, getAllCategories, getCategory, getSubcategories } from "@/lib/catalog";
 import { parseListingParams, type SearchParams } from "@/lib/params";
 
 type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
-  return getCategories().map((c) => ({ slug: c.slug }));
+  return getAllCategories().map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -24,13 +24,19 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const category = getCategory((await params).slug);
   if (!category) notFound();
   const query = { ...parseListingParams(await searchParams), category: category.slug };
+  const trail = categoryTrail(category.slug);
   return (
     <Listing
       title={category.name}
       description={category.description}
       query={query}
       showCategories={false}
-      crumbs={[{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: category.name }]}
+      subcategories={getSubcategories(category.slug).map(({ slug, name }) => ({ slug, name }))}
+      crumbs={[
+        { label: "Home", href: "/" },
+        { label: "Shop", href: "/shop" },
+        ...trail.map((c) => (c.slug === category.slug ? { label: c.name } : { label: c.name, href: `/c/${c.slug}` })),
+      ]}
     />
   );
 }

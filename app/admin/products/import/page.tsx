@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/admin/ui";
 import { Callout } from "@/components/ui/misc";
-import { categories } from "@/lib/data/catalog";
+import { getAllCategories } from "@/lib/catalog";
 import { tmpiConfigured } from "@/lib/tmpi";
 import { ChinaImport } from "./china-import";
 
@@ -16,7 +16,7 @@ export default function ImportPage() {
           The TMAPI key lives in Supabase (secret <code className="font-mono">TMAPI_KEY</code>). Add <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and <code className="font-mono">SUPABASE_SECRET_KEY</code> in Netlify so this screen can reach it.
         </Callout>
       )}
-      <ChinaImport categories={categories.map(({ slug, name }) => ({ slug, name }))} defaultDays={[10, 18]} />
+      <ChinaImport categories={getAllCategories().map(({ slug, path }) => ({ slug, name: path }))} defaultDays={[10, 18]} />
     </>
   );
 }

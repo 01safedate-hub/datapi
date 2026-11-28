@@ -1,14 +1,7 @@
 import type { Availability, Category, Product, ProductOption, ProductSource, Variant, WholesaleTier } from "../types";
 import { liveProducts } from "./live";
 
-export const categories: Category[] = [
-  { slug: "phones", name: "Phones & Accessories", icon: "smartphone", description: "Smartphones, chargers, power banks, cases and earbuds." },
-  { slug: "computers", name: "Computers", icon: "laptop", description: "Laptops, keyboards, mice, monitors and storage." },
-  { slug: "electronics", name: "Electronics & Gadgets", icon: "headphones", description: "Audio, smart home, cameras and everyday gadgets." },
-  { slug: "fashion", name: "Fashion", icon: "shirt", description: "Clothing, shoes, bags and accessories." },
-  { slug: "home", name: "Home & Kitchen", icon: "cooking-pot", description: "Appliances, cookware, lighting and storage." },
-  { slug: "beauty", name: "Beauty & Care", icon: "sparkles", description: "Grooming tools, skincare devices and fragrance." },
-];
+export { categories } from "./categories";
 
 type Raw = {
   slug: string;
