@@ -1,7 +1,7 @@
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { DataTable, PageHeader, StatCard } from "@/components/admin/ui";
 import { Card } from "@/components/ui/misc";
-import { categories, products } from "@/lib/data/catalog";
+import { categories, demoProducts as products } from "@/lib/data/catalog";
 import { dailyRevenue, orders } from "@/lib/data/ops";
 import { unitPriceKobo } from "@/lib/pricing";
 import { formatNaira } from "@/lib/utils";

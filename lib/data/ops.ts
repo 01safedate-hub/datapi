@@ -18,7 +18,7 @@ import type {
   Supplier,
   Ticket,
 } from "../types";
-import { products } from "./catalog";
+import { demoProducts as products } from "./catalog";
 import { pickupPoints, pricingSettings } from "./settings";
 
 /** Fixed "now" so demo data is stable between builds. */

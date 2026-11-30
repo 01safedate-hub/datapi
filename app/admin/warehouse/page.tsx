@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/admin/ui";
-import { products } from "@/lib/data/catalog";
+import { demoProducts as products } from "@/lib/data/catalog";
 import { orders } from "@/lib/data/ops";
 import { defaultAgent } from "@/lib/data/settings";
 import { WeighStation, type ParcelToWeigh } from "./weigh-station";

@@ -60,7 +60,7 @@ function Brand({ variant, subtitle }: { variant: Variant; subtitle?: string }) {
   );
 }
 
-export function AdminShell({ children, counts, variant = "admin", subtitle }: { children: React.ReactNode; counts: Record<string, number>; variant?: Variant; subtitle?: string }) {
+export function AdminShell({ children, counts, variant = "admin", subtitle, account }: { children: React.ReactNode; counts: Record<string, number>; variant?: Variant; subtitle?: string; account?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [last, setLast] = useState(pathname);
@@ -77,6 +77,7 @@ export function AdminShell({ children, counts, variant = "admin", subtitle }: { 
         <Link href="/" target="_blank" className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:text-white">
           <ExternalLink className="size-4" aria-hidden /> View store
         </Link>
+        {account}
       </aside>
 
       <div className="min-w-0">
@@ -92,6 +93,7 @@ export function AdminShell({ children, counts, variant = "admin", subtitle }: { 
       <Sheet open={open} onClose={() => setOpen(false)} title="Menu" side="left">
         <div className="-mx-5 -my-4 min-h-full bg-navy-900 px-3 py-5">
           <NavList counts={counts} variant={variant} />
+          <div className="mt-6">{account}</div>
         </div>
       </Sheet>
     </div>

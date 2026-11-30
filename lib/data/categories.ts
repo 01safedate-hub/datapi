@@ -25,6 +25,11 @@ export const categories: Category[] = [
   { slug: "watches-jewellery", parent: "fashion", name: "Watches & Jewellery", icon: "shirt", description: "Watches, rings, chains, bracelets and cufflinks." },
   { slug: "watches", parent: "watches-jewellery", name: "Watches", icon: "shirt", description: "Quartz, chronograph and fashion watches, plus straps and cases." },
   { slug: "jewellery", parent: "watches-jewellery", name: "Jewellery", icon: "shirt", description: "Rings, chains, bracelets, bangles and cufflinks." },
+  // Beauty › Fragrance › …
+  { slug: "fragrance", parent: "beauty", name: "Fragrance", icon: "sparkles", description: "Perfumes, oud and body sprays." },
+  { slug: "perfume-men", parent: "fragrance", name: "Men's Perfume", icon: "sparkles", description: "Long-lasting perfumes and colognes for men." },
+  { slug: "perfume-women", parent: "fragrance", name: "Women's Perfume", icon: "sparkles", description: "Long-lasting perfumes for women." },
+  { slug: "perfume-unisex", parent: "fragrance", name: "Unisex & Oud", icon: "sparkles", description: "Unisex perfumes, oud and Arabian fragrances." },
   // Electronics › …
   { slug: "smartwatches", parent: "electronics", name: "Smart Watches", icon: "headphones", description: "Smart watches and fitness trackers with calls, health tracking and sports modes." },
 ];

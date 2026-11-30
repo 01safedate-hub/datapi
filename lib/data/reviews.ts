@@ -1,5 +1,5 @@
 import type { Review } from "../types";
-import { products } from "./catalog";
+import { demoProducts as products } from "./catalog";
 
 const authors = [
   ["Adaeze O.", "Lagos"], ["Tunde A.", "Ibadan"], ["Chiamaka N.", "Enugu"], ["Ibrahim M.", "Abuja"],

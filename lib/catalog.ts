@@ -33,16 +33,20 @@ export function toPublic(p: Product): PublicProduct {
   };
 }
 
+/** Stores with at least one live product (demo stores have none). */
 export function getStores(): Store[] {
-  return stores;
+  const withProducts = new Set(products.filter((p) => p.status === "active").map((p) => p.storeId));
+  return stores.filter((s) => withProducts.has(s.id));
 }
 
 export function getStore(slug: string) {
   return storeBySlug(slug);
 }
 
+/** Brands with at least one live product. */
 export function getBrands(): Brand[] {
-  return [...brands].sort((a, b) => Number(b.official) - Number(a.official) || a.name.localeCompare(b.name));
+  const withProducts = new Set(products.filter((p) => p.status === "active").map((p) => p.brand));
+  return brands.filter((b) => withProducts.has(b.slug)).sort((a, b) => Number(b.official) - Number(a.official) || a.name.localeCompare(b.name));
 }
 
 export function getBrand(slug: string) {

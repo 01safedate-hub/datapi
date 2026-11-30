@@ -406,11 +406,14 @@ const sampleProducts: Product[] = raw.map((r0, i) => {
   };
 });
 
-/** Live Supabase products first; a sample product is dropped if a live one takes its slug. */
-export const products: Product[] = [
-  ...liveProducts,
-  ...sampleProducts.filter((p) => !liveProducts.some((l) => l.slug === p.slug)),
-];
+/** The real catalogue: products from Supabase only. */
+export const products: Product[] = liveProducts;
+
+/**
+ * Demo products, kept only for the admin and seller screens that still run on
+ * demo orders (sourcing queue, warehouse, reports). Never shown in the shop.
+ */
+export const demoProducts: Product[] = sampleProducts;
 
 /** Used by scripts/generate-product-images.ts */
 export const productIcons = raw.map((r) => ({ slug: r.slug, icon: r.icon, category: r.category }));

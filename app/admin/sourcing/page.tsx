@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/admin/ui";
-import { products } from "@/lib/data/catalog";
+import { demoProducts as products } from "@/lib/data/catalog";
 import { orders, suppliers } from "@/lib/data/ops";
 import { SourcingQueue, type QueueItem } from "./sourcing-queue";
 
