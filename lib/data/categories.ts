@@ -19,6 +19,14 @@ export const categories: Category[] = [
   { slug: "men-suits", parent: "men", name: "Suits & Blazers", icon: "shirt", description: "Men's suits, blazers and waistcoats." },
   { slug: "men-traditional", parent: "men", name: "Kaftans & Native Wear", icon: "shirt", description: "Men's kaftans, agbada-style and senator wear." },
   { slug: "men-underwear", parent: "men", name: "Underwear & Socks", icon: "shirt", description: "Men's boxers, briefs, vests and socks." },
+  { slug: "men-knitwear", parent: "men", name: "Sweaters & Cardigans", icon: "shirt", description: "Men's knit sweaters, cardigans and pullovers." },
+  { slug: "men-shoes", parent: "men", name: "Shoes & Boots", icon: "shirt", description: "Men's shoes, boots and safety footwear." },
+  // Fashion › Watches & Jewellery › …
+  { slug: "watches-jewellery", parent: "fashion", name: "Watches & Jewellery", icon: "shirt", description: "Watches, rings, chains, bracelets and cufflinks." },
+  { slug: "watches", parent: "watches-jewellery", name: "Watches", icon: "shirt", description: "Quartz, chronograph and fashion watches, plus straps and cases." },
+  { slug: "jewellery", parent: "watches-jewellery", name: "Jewellery", icon: "shirt", description: "Rings, chains, bracelets, bangles and cufflinks." },
+  // Electronics › …
+  { slug: "smartwatches", parent: "electronics", name: "Smart Watches", icon: "headphones", description: "Smart watches and fitness trackers with calls, health tracking and sports modes." },
 ];
 
 /** Walks up the tree: the category itself, then its parent, and so on. */
